@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — EcomAI Solutions</title>
+  <meta name="description" content="Browse top Shopify stores by niche.">
+  <meta property="og:title" content="Dashboard — EcomAI Solutions">
+  <meta property="og:description" content="Browse top Shopify stores by niche.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235b8cff'/%3E%3Ctext x='16' y='22' font-family='Arial, sans-serif' font-size='18' font-weight='700' fill='%2306101f' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a href="index.html" class="logo">Ecom<span>AI</span> Solutions</a>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#services">Services</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="portfolio.html">Case Studies</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <a href="settings.html" class="btn btn-outline">Settings</a>
+        <button id="signout-btn" class="btn btn-outline" type="button">Sign Out</button>
+        <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" style="padding-bottom: 40px;">
+      <div class="container">
+        <span class="eyebrow">Dashboard</span>
+        <h1>Shopify store directory</h1>
+        <p class="lead" id="welcome-message">Loading your account…</p>
+        <p id="last-login-message" style="color: var(--color-text-muted); font-size: 0.9rem;"></p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Browse by niche</span>
+          <h2>Pick a niche to see top Shopify stores</h2>
+          <p>Independently researched public examples; EcomAI Solutions is not affiliated with these brands.</p>
+        </div>
+        <div class="form-group" style="max-width: 360px; margin: 0 auto 40px;">
+          <label for="niche-select">Niche</label>
+          <select id="niche-select">
+            <option value="">Select a niche…</option>
+            <option value="mobile-cases">Mobile Cases & Accessories</option>
+            <option value="fashion">Fashion & Apparel</option>
+            <option value="beauty">Beauty & Cosmetics</option>
+          </select>
+        </div>
+        <div id="niche-results" class="grid grid-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo">Ecom<span>AI</span> Solutions</a>
+          <p style="margin-top: 16px; max-width: 320px;">AI automation for e-commerce brands — support, inventory, marketing, and catalog, built by e-commerce operators.</p>
+        </div>
+        <div>
+          <h4>Site</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="portfolio.html">Case Studies</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="mailto:mtalha.shakeel16@gmail.com">mtalha.shakeel16@gmail.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; <span id="copyright-year">2026</span> EcomAI Solutions. All rights reserved.</span>
+        <span>Serving e-commerce clients worldwide</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/niches-data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    var currentUserId = null;
+
+    function renderNiche(nicheKey) {
+      var resultsEl = document.getElementById('niche-results');
+      resultsEl.innerHTML = '';
+      var niche = NICHES_DATA[nicheKey];
+      if (!niche) {
+        return;
+      }
+      niche.stores.forEach(function (store) {
+        var card = document.createElement('div');
+        card.className = 'card';
+        var isInternal = store.url.indexOf('http') !== 0;
+        card.innerHTML =
+          '<h3><a' + (isInternal ? '' : ' target="_blank" rel="noopener noreferrer"') + ' href="' + store.url + '">' +
+          store.name + (isInternal ? '' : ' ↗') + '</a></h3>' +
+          '<p>' + store.note + '</p>';
+        resultsEl.appendChild(card);
+      });
+    }
+
+    Auth.requireAuth().then(function (session) {
+      if (!session) {
+        return;
+      }
+      currentUserId = session.user.id;
+
+      if (session.user.last_sign_in_at) {
+        var lastLogin = new Date(session.user.last_sign_in_at);
+        document.getElementById('last-login-message').textContent = 'Last login: ' + lastLogin.toLocaleString();
+      }
+
+      Auth.getProfile(currentUserId).then(function (result) {
+        var profile = result.data;
+        var name = (profile && profile.display_name) || session.user.email;
+        document.getElementById('welcome-message').textContent = 'Signed in as ' + name;
+
+        if (profile && profile.preferred_niche) {
+          var select = document.getElementById('niche-select');
+          select.value = profile.preferred_niche;
+          renderNiche(profile.preferred_niche);
+        }
+      });
+    });
+
+    document.getElementById('signout-btn').addEventListener('click', function () {
+      Auth.signOut().then(function () {
+        window.location.href = 'index.html';
+      });
+    });
+
+    document.getElementById('niche-select').addEventListener('change', function (e) {
+      renderNiche(e.target.value);
+      if (currentUserId && e.target.value) {
+        Auth.updateNiche(currentUserId, e.target.value);
+      }
+    });
+  </script>
+</body>
+</html>

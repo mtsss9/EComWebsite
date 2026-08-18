@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(python --version)",
+      "PowerShell(python -m http.server 8000)"
+    ]
+  },
+  "hooks": {}
+}

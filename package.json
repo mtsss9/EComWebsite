@@ -1,0 +1,8 @@
+{
+  "name": "ecomai-solutions-site",
+  "private": true,
+  "description": "Static marketing site. No dependencies -- this file exists only to run scripts/build-config.js.",
+  "scripts": {
+    "generate-config": "node scripts/build-config.js"
+  }
+}
